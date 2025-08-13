@@ -15,18 +15,24 @@ public:
     myVector();
     ~myVector();
 
-    myVector(const myVector&& other);
-    myVector& operator=(const myVector&& other);
-
     void print() const;
 
     void push_back(const T& element);
     void pop_back();
+    void insert(size_t index, T& element);
+    void prepend(T& element);
+    void delete_index(size_t index);
+    void remove(T& element);
+
+    int find(T& element);
 
     size_t get_size() const;
     size_t get_capacity() const;
 
-    T& operator[](size_t index);
+    bool is_empty() const;
+
+    T& at_index(size_t index) const;
+
 };
 
 template <typename T>
@@ -67,6 +73,54 @@ void myVector<T>::pop_back() {
 }
 
 template <typename T>
+void myVector<T>::insert(size_t index, T& element) {
+    if (size + 1 > capacity) {
+        resize();
+    }
+
+    for (size_t i = size; i > index; i--) {
+        arr[i] = arr[i-1];
+    }
+
+    arr[index] = element;
+    size++;
+}
+
+template <typename T>
+void myVector<T>::prepend(T& element) {
+    insert(0, element);
+}
+
+template <typename T>
+void myVector<T>::delete_index(size_t index) {
+    for (size_t i = index; i < size-1; i++) {
+        arr[i] = arr[i + 1]
+    }
+    size--;
+}
+
+template <typename T>
+void myVector<T>::remove(T& element) {
+    for (size_t i = 0; i < size; i++) {
+        if (arr[i] == element) {
+            delete_index(i);
+            i--;
+        }
+    }
+}
+
+template <typename T>
+int myVector<T>::find(T& element) {
+    for (size_t i = 0; i < size; i++) {
+        if (arr[i] == element) {
+            return i;
+        }
+    }
+    
+    return -1;
+}
+
+template <typename T>
 size_t myVector<T>::get_capacity() const {
     return capacity;
 }
@@ -77,7 +131,12 @@ size_t myVector<T>::get_size() const {
 }
 
 template <typename T>
-T& myVector<T>::operator[](size_t index) {
+bool myVector<T>::is_empty() const {
+    return size == 0;
+}
+
+template <typename T>
+T& myVector<T>::at_index(size_t index) const {
     if (index >= size) {
         throw std::out_of_range("Index out of bounds");
     }
@@ -91,7 +150,7 @@ void myVector<T>::print() const {
         std::cout << arr[i];
         if (i < size-1) { std::cout << ","; };
     }
-    std::cout << "]";
+    std::cout << "]" << std::endl;
 }
 
 
@@ -106,7 +165,17 @@ int main() {
         vector.pop_back();
     }
 
+    int val = 100;
+    vector.insert(1, val);
+
+    val = 200;
+    vector.prepend(val);
+
     vector.print();
+
+    myVector<int> empty_vector;
+    std::cout << (empty_vector.is_empty()) << std::endl;
+    std::cout << (vector.at_index(10));
 
     return 0;
 }
